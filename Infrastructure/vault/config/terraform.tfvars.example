@@ -1,0 +1,28 @@
+# Copy this file to terraform.tfvars and adjust values.
+# Never commit real secrets.
+
+kv_mount_path = "secret"
+approle_path  = "approle"
+
+default_token_ttl     = 3600
+default_token_max_ttl = 14400
+
+enable_ldap_auth = false
+enable_oidc_auth = false
+
+# ldap_url        = "ldaps://ad.example.com:636"
+# ldap_binddn     = "CN=VaultBinder,OU=ServiceAccounts,DC=example,DC=com"
+# ldap_bindpass   = "replace-me"
+# ldap_userdn     = "OU=Users,DC=example,DC=com"
+# ldap_userattr   = "sAMAccountName"
+# ldap_groupdn    = "OU=Groups,DC=example,DC=com"
+# ldap_groupattr  = "cn"
+
+# oidc_discovery_url   = "https://your-org.okta.com/oauth2/default"
+# oidc_client_id       = "your-okta-client-id"
+# oidc_client_secret   = "your-okta-client-secret"
+# oidc_bound_audiences = ["your-okta-client-id"]
+# oidc_default_role    = "default"
+
+enable_file_audit = true
+audit_file_path   = "/var/log/vault/audit.log"
