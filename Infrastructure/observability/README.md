@@ -4,63 +4,56 @@ Public reference architecture and Terraform patterns for enterprise observabilit
 
 This path lives under `Infrastructure/observability/` in the External-Citadel monorepo.
 
-## Vendors
+## Vendors & stacks
 
 | Tool | Strength | Typical fit |
 |------|----------|-------------|
-| [Dynatrace](./dynatrace/) | Full-stack auto-discovery, Davis AI, pure-path tracing | Large hybrid estates, strong APM + infra + UX in one platform |
-| [AppDynamics](./appdynamics/) | Business transaction focus, Cisco ecosystem | App-centric orgs, business KPI correlation, Cisco-heavy networks |
-| [New Relic](./newrelic/) | Unified telemetry, strong developer UX, flexible pricing models | Cloud-native / OpenTelemetry-first teams, full-stack in one NRQL world |
-| [Datadog](./datadog/) | Breadth of integrations, logs + metrics + APM + security | Multi-cloud ops teams that want one pane for infra, apps, and security signals |
+| [Dynatrace](./dynatrace/) | Full-stack auto-discovery, Davis AI, pure-path tracing | Large hybrid estates |
+| [AppDynamics](./appdynamics/) | Business transaction focus, Cisco ecosystem | App-centric / business KPI correlation |
+| [New Relic](./newrelic/) | Unified telemetry, NRQL, strong OTel | Cloud-native microservices |
+| [Datadog](./datadog/) | Breadth: infra + APM + logs + security | Multi-cloud platform teams |
+| [Prometheus + Grafana](./prometheus-grafana/) | Open-source metrics, Alertmanager, dashboards | Cluster-native metrics plane |
 
-## Design principles (15 years of production lessons)
+## Design principles
 
-1. **Instrument once, route many** – Prefer OpenTelemetry (OTLP) or vendor agents that can dual-ship when you are evaluating or migrating.
-2. **Separate control plane from data plane** – SaaS backends for analytics; agents/sidecars/daemonsets close to workloads.
-3. **Least privilege always** – Agents need narrow IAM/Managed Identity scopes (describe + limited write for tags/metadata, not broad admin).
-4. **Cardinality discipline** – High-cardinality tags (user IDs, request IDs as labels) will burn budget and slow queries. Design tag taxonomy up front.
-5. **Correlate, don’t just collect** – Metrics without traces/logs context become noise. Standardize `service`, `env`, `version`, `team` tags across all tools.
-6. **Multi-account / multi-subscription** – Use central “observability” accounts/subscriptions for backends and cross-account roles for agents where the vendor supports it.
+1. **Instrument once, route many** – Prefer OpenTelemetry (OTLP) when evaluating or migrating.
+2. **Separate control plane from data plane** – SaaS backends; agents/sidecars close to workloads.
+3. **Least privilege** – Narrow IAM / Managed Identity for agents.
+4. **Cardinality discipline** – Design tag taxonomy up front (`service`, `env`, `version`, `team`).
+5. **Correlate, don’t just collect** – Metrics + traces + logs together.
+6. **Multi-account / multi-subscription** – Central observability account where supported.
 
-## Recommended layout per vendor
+## Layout per vendor
 
 ```text
 Infrastructure/observability/<vendor>/
-  README.md                 # Architecture, when to use, AWS + Azure patterns
-  terraform/
-    aws/                    # IAM, EC2/ECS/EKS agent install patterns
-    azure/                  # Managed Identity, VM extensions, AKS patterns
+  README.md
+  terraform/aws|azure/     # IAM, secrets, MI, IRSA
+  helm/values-eks.yaml     # EKS Helm / Operator values
+  imagebuilder/*.yaml      # EC2 Image Builder agent bake-in components
 ```
 
-## Cross-cutting AWS patterns
+## Cross-cutting patterns
 
-- **EC2**: SSM + user-data or Image Builder component for agent install; instance profile with minimal permissions.
-- **ECS/Fargate**: Sidecar or daemon scheduling; secrets from Secrets Manager / SSM Parameter Store.
-- **EKS**: DaemonSet (node metrics) + Deployment/sidecar (APM); IRSA for cloud integrations.
-- **Serverless**: Lambda layers / extensions; CloudWatch metric streams or vendor forwarders where applicable.
+**AWS**
+- EC2: Image Builder components + instance profiles
+- EKS: Helm values per vendor; kube-prometheus-stack for cluster metrics
+- ECS/Lambda: sidecars, layers, Forwarders as documented per vendor
 
-## Cross-cutting Azure patterns
+**Azure**
+- VMs: extensions / Arc; same agents as Linux components target
+- AKS: same Helm charts + Workload Identity; Azure Disk for Prometheus PVCs
 
-- **VMs**: Azure Monitor Agent is not a substitute for APM agents; use VM extensions or Arc-enabled machines for Dynatrace/Datadog/etc.
-- **AKS**: DaemonSets + sidecars; Workload Identity for Azure resource metrics.
-- **App Service / Functions**: Site extensions, application settings for connection keys, or OpenTelemetry exporters.
-- **Centralization**: Log Analytics remains useful as a landing zone even when a commercial APM is primary.
+## Choosing a primary
 
-## Choosing a primary platform
+| Need | Lean toward |
+|------|-------------|
+| Auto topology + AI RCA | Dynatrace |
+| Business transactions | AppDynamics |
+| Developer NRQL / OTel | New Relic |
+| Broad integrations + security | Datadog |
+| Open-source k8s metrics | Prometheus + Grafana |
 
-| Requirement | Lean toward |
-|-------------|-------------|
-| Auto-discovery + topology with minimal config | Dynatrace |
-| Business transaction / revenue impact views | AppDynamics |
-| Developer self-service + flexible query language | New Relic |
-| Broad infra + security + logs in one product | Datadog |
-| OpenTelemetry-first, avoid lock-in | New Relic or Datadog (both strong OTel) + keep OTLP option |
+Compose Image Builder components with pipelines under `Automation/aws/cicd/`.
 
-These folders are **reference implementations**, not licensed product deployments. You still need vendor licenses, API tokens, and environment-specific values.
-
-## Related Citadel paths
-
-- `Infrastructure/aws/` – AWS samples
-- `Infrastructure/azure/` – Azure samples
-- `Infrastructure/kubernetes/` – K8s workload patterns
-- `Infrastructure/vault/` – secrets for agent tokens
+Related: `Infrastructure/kubernetes/`, `Infrastructure/vault/`, `Infrastructure/aws|azure/`.
