@@ -10,13 +10,14 @@ Infrastructure/
 ├── kubernetes/
 │   └── samples/          # Deployment, HPA, StatefulSet
 ├── vault/                # Vault config samples
-└── observability/        # Dynatrace, AppDynamics, New Relic, Datadog
-    ├── dynatrace/
+└── observability/
+    ├── dynatrace/        # README, terraform, helm, imagebuilder
     ├── appdynamics/
     ├── newrelic/
-    └── datadog/
+    ├── datadog/
+    └── prometheus-grafana/  # kube-prometheus-stack values + IRSA skeleton
 ```
 
-Each observability vendor folder includes architecture guidance for AWS/Azure and starter Terraform (IAM, Managed Identity, secrets).
+Observability folders include architecture guidance, Terraform (IAM/MI/secrets), **EKS Helm values**, and **EC2 Image Builder components** for agent bake-in.
 
 Production landing zones and private clusters live in **Internal-Citadel**.
