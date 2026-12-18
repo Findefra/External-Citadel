@@ -1,0 +1,45 @@
+# AWS EC2 Image Builder component – Dynatrace OneAgent (Linux)
+# Prefer first-boot install with token from Secrets Manager for key rotation.
+
+name: Citadel-Dynatrace-OneAgent-Linux
+description: Prepare image for Dynatrace OneAgent; first-boot helper script.
+schemaVersion: 1.0
+
+parameters:
+  - EnvironmentUrl:
+      type: string
+      default: ""
+      description: Dynatrace environment URL
+
+phases:
+  - name: build
+    steps:
+      - name: InstallDeps
+        action: ExecuteBash
+        inputs:
+          commands:
+            - |
+              set -euo pipefail
+              if command -v dnf >/dev/null 2>&1; then
+                dnf install -y wget curl tar gzip
+              elif command -v apt-get >/dev/null 2>&1; then
+                apt-get update -y && apt-get install -y wget curl tar gzip
+              fi
+      - name: FirstBootHelper
+        action: CreateFile
+        inputs:
+          - path: /usr/local/bin/citadel-dynatrace-oneagent-install.sh
+            permissions: 755
+            content: |
+              #!/bin/bash
+              set -euo pipefail
+              ENV_URL="${ENV_URL:-}"
+              API_TOKEN="${API_TOKEN:-}"
+              if [[ -z "$ENV_URL" || -z "$API_TOKEN" ]]; then
+                echo "ENV_URL and API_TOKEN required"
+                exit 1
+              fi
+              wget -O /tmp/Dynatrace-OneAgent.sh \
+                "${ENV_URL}/api/v1/deployment/installer/agent/unix/default/latest?Api-Token=${API_TOKEN}&arch=x86&flavor=default"
+              /bin/sh /tmp/Dynatrace-OneAgent.sh
+              systemctl enable oneagent 2>/dev/null || true

@@ -1,0 +1,25 @@
+# AWS EC2 Image Builder component – New Relic Infrastructure Agent (Linux)
+
+name: Citadel-NewRelic-Infra-Agent-Linux
+description: First-boot helper for New Relic infra agent; license key via secret.
+schemaVersion: 1.0
+
+phases:
+  - name: build
+    steps:
+      - name: FirstBootHelper
+        action: ExecuteBash
+        inputs:
+          commands:
+            - |
+              set -euo pipefail
+              mkdir -p /etc/newrelic-infra
+              cat > /usr/local/bin/citadel-newrelic-firstboot.sh << 'EOF'
+              #!/bin/bash
+              set -euo pipefail
+              # LICENSE_KEY=$(aws secretsmanager get-secret-value ...)
+              # echo "license_key: $LICENSE_KEY" > /etc/newrelic-infra/newrelic-infra.yml
+              # systemctl enable --now newrelic-infra
+              exit 0
+              EOF
+              chmod 755 /usr/local/bin/citadel-newrelic-firstboot.sh

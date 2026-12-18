@@ -1,0 +1,40 @@
+# AWS EC2 Image Builder component – bake Datadog Agent into Amazon Linux 2023 / Ubuntu
+# Register as a component; reference from an image recipe.
+
+name: Citadel-Datadog-Agent-Linux
+description: Install Datadog Agent; prefer first-boot API key from Secrets Manager.
+schemaVersion: 1.0
+
+parameters:
+  - DatadogSite:
+      type: string
+      default: datadoghq.com
+      description: Datadog site (datadoghq.com or datadoghq.eu)
+
+phases:
+  - name: build
+    steps:
+      - name: InstallDatadogAgent
+        action: ExecuteBash
+        inputs:
+          commands:
+            - |
+              set -euo pipefail
+              if command -v dnf >/dev/null 2>&1 || command -v apt-get >/dev/null 2>&1; then
+                DD_SITE="{{ DatadogSite }}" DD_API_KEY="$${DD_API_KEY:-unset}" \
+                  bash -c "$(curl -fsSL https://install.datadoghq.com/scripts/install_script_agent7.sh)" || true
+              fi
+              systemctl enable datadog-agent 2>/dev/null || true
+      - name: DropFirstBootFetcher
+        action: CreateFile
+        inputs:
+          - path: /usr/local/bin/citadel-datadog-firstboot.sh
+            permissions: 755
+            content: |
+              #!/bin/bash
+              set -euo pipefail
+              # SECRET_ARN=...
+              # KEY=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" --query SecretString --output text)
+              # sed -i "s/api_key:.*/api_key: $KEY/" /etc/datadog-agent/datadog.yaml
+              # systemctl restart datadog-agent
+              exit 0

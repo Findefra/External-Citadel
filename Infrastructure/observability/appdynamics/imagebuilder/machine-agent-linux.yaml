@@ -1,0 +1,32 @@
+# AWS EC2 Image Builder component – AppDynamics Machine Agent (Linux)
+
+name: Citadel-AppD-Machine-Agent-Linux
+description: Directories, Java runtime, and first-boot installer for Machine Agent.
+schemaVersion: 1.0
+
+phases:
+  - name: build
+    steps:
+      - name: PrepareDirs
+        action: ExecuteBash
+        inputs:
+          commands:
+            - |
+              set -euo pipefail
+              mkdir -p /opt/appdynamics/machine-agent
+              if command -v dnf >/dev/null 2>&1; then
+                dnf install -y java-17-amazon-corretto-headless unzip wget 2>/dev/null || dnf install -y java-17-openjdk-headless unzip wget
+              elif command -v apt-get >/dev/null 2>&1; then
+                apt-get update -y && apt-get install -y openjdk-17-jre-headless unzip wget
+              fi
+      - name: FirstBootHelper
+        action: CreateFile
+        inputs:
+          - path: /usr/local/bin/citadel-appd-machine-agent-install.sh
+            permissions: 755
+            content: |
+              #!/bin/bash
+              set -euo pipefail
+              # Download Machine Agent from AppDynamics or internal artifact store
+              # Configure controller-info.xml then systemctl enable --now appdynamics-machine-agent
+              exit 0
