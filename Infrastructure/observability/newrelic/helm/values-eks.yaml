@@ -1,0 +1,41 @@
+# New Relic nri-bundle – EKS reference
+# helm repo add newrelic https://helm-charts.newrelic.com
+# helm upgrade --install newrelic-bundle newrelic/nri-bundle -n newrelic --create-namespace -f values-eks.yaml
+
+global:
+  licenseKey: ""
+  customSecretName: newrelic-license
+  customSecretLicenseKey: licenseKey
+  cluster: citadel-eks-prod
+  lowDataMode: false
+
+newrelic-infrastructure:
+  enabled: true
+  privileged: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 150Mi
+    limits:
+      memory: 300Mi
+
+nri-prometheus:
+  enabled: false
+
+nri-metadata-injection:
+  enabled: true
+
+kube-state-metrics:
+  enabled: true
+
+nri-kube-events:
+  enabled: true
+
+newrelic-logging:
+  enabled: true
+
+newrelic-pixie:
+  enabled: false
+
+pixie-chart:
+  enabled: false

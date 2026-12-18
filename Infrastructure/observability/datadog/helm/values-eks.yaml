@@ -1,0 +1,48 @@
+# Datadog Helm values – EKS reference (chart: datadog/datadog)
+# helm repo add datadog https://helm.datadoghq.com
+# helm upgrade --install datadog datadog/datadog -n datadog --create-namespace -f values-eks.yaml
+# Required: create Secret datadog-secret with key api-key
+
+datadog:
+  apiKeyExistingSecret: datadog-secret
+  site: datadoghq.com
+  clusterName: citadel-eks-prod
+  tags:
+    - "env:prod"
+    - "team:platform"
+  logs:
+    enabled: true
+    containerCollectAll: true
+  apm:
+    portEnabled: true
+  processAgent:
+    enabled: true
+    processCollection: true
+  networkMonitoring:
+    enabled: true
+  kubeStateMetricsEnabled: true
+  kubeStateMetricsCore:
+    enabled: true
+  orchestratorExplorer:
+    enabled: true
+
+agents:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+clusterAgent:
+  enabled: true
+  replicas: 2
+  metricsProvider:
+    enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+clusterChecksRunner:
+  enabled: false

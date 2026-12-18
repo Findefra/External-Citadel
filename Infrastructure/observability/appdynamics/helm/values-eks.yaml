@@ -1,0 +1,28 @@
+# AppDynamics Cluster Agent – EKS reference
+# helm upgrade --install cluster-agent <appdynamics-chart> -n appdynamics --create-namespace -f values-eks.yaml
+
+controllerInfo:
+  url: "https://<controller-host>:443"
+  account: "<account-name>"
+  accessKeySecretName: appd-controller-secret
+  accessKeySecretKey: access-key
+
+clusterAgent:
+  appName: citadel-eks-prod
+  nsToMonitor: []
+  nsToMonitorExclude:
+    - kube-system
+    - kube-public
+  logLevel: INFO
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      memory: 768Mi
+
+instrumentation:
+  enable: true
+
+installClusterAgent: true
+installInfraAgent: true

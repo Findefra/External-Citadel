@@ -1,0 +1,36 @@
+# Dynatrace Operator – EKS reference
+# Preferred: Dynatrace Operator + DynaKube CR
+# helm repo add dynatrace https://raw.githubusercontent.com/Dynatrace/dynatrace-operator/main/config/helm
+# helm upgrade --install dynatrace-operator dynatrace/dynatrace-operator -n dynatrace --create-namespace
+# Then apply DynaKube with apiUrl + tokens Secret.
+
+operator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+csidriver:
+  enabled: true
+
+hostGroup: citadel-eks-prod
+networkZone: ""
+
+# Example DynaKube (apply as CR):
+# apiVersion: dynatrace.com/v1beta1
+# kind: DynaKube
+# metadata:
+#   name: citadel
+#   namespace: dynatrace
+# spec:
+#   apiUrl: https://<environment-id>.live.dynatrace.com/api
+#   tokens: dynatrace-tokens
+#   oneAgent:
+#     classicFullStack:
+#       args:
+#         - "--set-host-group=citadel-eks"
+#   activeGate:
+#     capabilities:
+#       - kubernetes-monitoring
+#       - routing
+#       - metrics-ingest
